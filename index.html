@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>PACx Tiny Mobile</title>
+<style>
+  :root{
+    --bg1:#0b1b3a; --bg2:#0e2a5f; --card:#12244a; --ink:#e6f1ff;
+    --accent1:#22d3ee; --accent2:#facc15; --muted:#9fb3d1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+  body{background:linear-gradient(180deg,var(--bg2),var(--bg1));color:var(--ink)}
+  .wrap{max-width:780px;margin:0 auto;padding:16px}
+  .card{background:linear-gradient(180deg,#102142,#0c1a34);border:1px solid rgba(255,255,255,.08);
+        border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:16px}
+  h1{margin:0 0 8px;font-size:32px;line-height:1.2}
+  h2{margin:0 0 8px;font-size:22px;color:#cfe0ff}
+  p{margin:6px 0;color:var(--muted)}
+  .btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;
+       color:#0b1833;background:linear-gradient(90deg,var(--accent1),var(--accent2));
+       width:100%;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
+  .btn.secondary{background:#173261;color:#e6efff}
+  .row{display:flex;gap:10px;align-items:center}
+  .grid{display:grid;gap:12px}
+  .grid.cols2{grid-template-columns:1fr 1fr}
+  .pill{display:inline-block;background:#16305e;border:1px solid rgba(255,255,255,.08);
+        color:#cfe0ff;border-radius:999px;padding:8px 12px;margin:6px 6px 0 0}
+  label{display:block;margin:10px 0 6px}
+  input,select{width:100%;background:#0e244b;color:#eaf2ff;border:1px solid rgba(255,255,255,.12);
+               border-radius:10px;padding:12px}
+  input[type="number"]{appearance:textfield}
+  .hidden{display:none}
+  .dial{position:relative;width:190px;height:190px}
+  .dial svg{transform:rotate(-90deg)}
+  .center{text-align:center}
+  .lead{display:flex;align-items:center;justify-content:space-between;background:#0f2348;border:1px solid rgba(255,255,255,.08);
+        border-radius:14px;padding:10px 12px}
+  .lead strong{color:#e6f1ff}
+  .progress{height:8px;background:#19386f;border-radius:999px;overflow:hidden;margin-top:6px}
+  .bar{height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2))}
+  .iconbtn{background:#183360;color:#d9e6ff;border:1px solid rgba(255,255,255,.12);padding:8px 10px;border-radius:10px}
+  .footer{opacity:.7;margin-top:14px;font-size:12px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HOME -->
+    <section id="home" class="card">
+      <h1>What time is it?</h1>
+      <h2>GAME TIME!</h2>
+      <p>Welcome to <strong>PACx</strong>. Pick how you want to play.</p>
+      <button class="btn" id="btnGo">Let's Go</button>
+      <div style="height:10px"></div>
+      <button class="btn secondary" id="btnResume">Resume</button>
+      <div style="height:8px"></div>
+      <div>
+        <span class="pill">Lag • Lead • Lift</span>
+        <span class="pill">AAA: Awareness → Action → Achievement</span>
+      </div>
+    </section>
+
+    <!-- MODE -->
+    <section id="mode" class="card hidden">
+      <h2>Choose Mode</h2>
+      <div class="grid">
+        <button class="btn" data-mode="single">Single Player</button>
+        <button class="btn secondary" data-mode="two">Two Players</button>
+        <button class="btn secondary" data-mode="team">Teams</button>
+        <button class="btn secondary" data-mode="multi">Multiplayer (coming soon)</button>
+      </div>
+    </section>
+
+    <!-- SETUP: GAME TYPE + LEVEL -->
+    <section id="setupA" class="card hidden">
+      <h2>Quick Setup</h2>
+      <label>Game Type</label>
+      <select id="gameType">
+        <option>Become a ProAdvisorCoach</option>
+        <option>Get Healthy</option>
+        <option>Become Wealthy</option>
+        <option>Be an Influencer</option>
+        <option>Create New Game</option>
+      </select>
+      <label>Level</label>
+      <select id="level">
+        <option>Expert (Top 1%)</option>
+        <option>Pro (Top 10%)</option>
+        <option>Advanced (Top 20%)</option>
+        <option selected>Strong (Top 50%)</option>
+        <option>Novice (Still Learning)</option>
+        <option>Beginner (Very Curious)</option>
+        <option>Newbie (Kicking Tires)</option>
+      </select>
+      <div style="height:10px"></div>
+      <button class="btn" id="toSetupB">Next</button>
+    </section>
+
+    <!-- SETUP: LAG + DATES -->
+    <section id="setupB" class="card hidden">
+      <h2>Outcome (Lag)</h2>
+      <label>SMART Lag Goal</label>
+      <input id="lagText" placeholder="e.g., $1M new AUM by 6/25/26" />
+      <div class="grid cols2">
+        <div>
+          <label>Start</label>
+          <input id="startDate" type="date" />
+        </div>
+        <div>
+          <label>End</label>
+          <input id="endDate" type="date" />
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn" id="toSetupC">Next</button>
+    </section>
+
+    <!-- SETUP: LEADS -->
+    <section id="setupC" class="card hidden">
+      <h2>Leads (weekly)</h2>
+      <p>Pick 3 simple, high-impact actions. You can change these later.</p>
+      <div class="grid">
+        <div>
+          <label>Lead #1</label>
+          <input id="lead1" placeholder="Connect with 3 Ideal Clients / wk" />
+        </div>
+        <div>
+          <label>Lead #2</label>
+          <input id="lead2" placeholder="Connect with 3 Potential Clients / wk" />
+        </div>
+        <div>
+          <label>Lead #3</label>
+          <input id="lead3" placeholder="Connect with 3 Strategic Partners / wk" />
+        </div>
+      </div>
+      <div class="grid cols2" style="margin-top:10px">
+        <div>
+          <label>Target #1</label>
+          <input id="target1" type="number" min="0" value="3" />
+        </div>
+        <div>
+          <label>Target #2</label>
+          <input id="target2" type="number" min="0" value="3" />
+        </div>
+        <div>
+          <label>Target #3</label>
+          <input id="target3" type="number" min="0" value="3" />
+        </div>
+        <div></div>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn" id="finishSetup">Start Playing</button>
+    </section>
+
+    <!-- PLAY -->
+    <section id="play" class="card hidden">
+      <h2 id="playTitle">Your Week</h2>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div class="dial" aria-label="Avatar Health">
+          <svg width="190" height="190">
+            <circle cx="95" cy="95" r="80" stroke="#1d4ed8" stroke-opacity=".35" stroke-width="18" fill="none"></circle>
+            <linearGradient id="g"><stop offset="0%" stop-color="#22d3ee" /><stop offset="100%" stop-color="#facc15" /></linearGradient>
+            <circle id="dialArc" cx="95" cy="95" r="80" stroke="url(#g)" stroke-width="18" stroke-linecap="round" fill="none" stroke-dasharray="0 999"></circle>
+          </svg>
+          <div class="center" style="position:absolute;left:0;right:0;top:58px">
+            <div id="healthPct" style="font-size:36px;font-weight:900">0%</div>
+            <div style="color:#a8c4ff">Avatar Health</div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:240px">
+          <div id="leadList"></div>
+          <div class="footer">Tap + after each action. Keep it simple & consistent.</div>
+        </div>
+      </div>
+      <div class="grid cols2" style="margin-top:12px">
+        <button class="btn secondary" id="editSetup">Edit Setup</button>
+        <button class="btn" id="saveBtn">Save</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn secondary" id="resetWeek">Reset Week</button>
+    </section>
+  </div>
+
+<script>
+(function(){
+  const SKEY = 'pacx_tiny_state_v1';
+  const el = id => document.getElementById(id);
+  const show = sid => {
+    for(const s of document.querySelectorAll('section')) s.classList.add('hidden');
+    el(sid).classList.remove('hidden');
+    window.scrollTo(0,0);
+  };
+
+  const state = {
+    mode:'single',
+    gameType:'Become a ProAdvisorCoach',
+    level:'Strong (Top 50%)',
+    lagText:'', startDate:'', endDate:'',
+    leads:[
+      { name:'Connect with Ideal Clients', target:3, actual:0 },
+      { name:'Connect with Potential Clients', target:3, actual:0 },
+      { name:'Connect with Strategic Partners', target:3, actual:0 }
+    ]
+  };
+
+  function save(){ localStorage.setItem(SKEY, JSON.stringify(state)); }
+  function load(){ try{ const s = JSON.parse(localStorage.getItem(SKEY)||'null'); if(s) Object.assign(state,s); }catch(e){}
+  }
+
+  function setDefaultDates(){
+    const start = new Date();
+    const end = new Date(); end.setDate(end.getDate()+7*12); // 12 weeks default
+    const fmt = d => d.toISOString().slice(0,10);
+    state.startDate = state.startDate||fmt(start);
+    state.endDate = state.endDate||fmt(end);
+    el('startDate').value = state.startDate; el('endDate').value = state.endDate;
+  }
+
+  function renderLeads(){
+    const box = el('leadList'); box.innerHTML = '';
+    state.leads.forEach((L,i)=>{
+      const pct = L.target>0? Math.min(100, Math.round((L.actual/L.target)*100)) : 0;
+      const row = document.createElement('div'); row.className='lead';
+      row.innerHTML = `<div style="flex:1;min-width:140px">`+
+        `<strong>${L.name}</strong><div class='progress'><div class='bar' style='width:${pct}%'></div></div>`+
+        `<div style='color:#9fb3d1;font-size:12px'>${L.actual} / ${L.target} this week</div>`+
+        `</div>`+
+        `<div class='row'>`+
+        `<button class='iconbtn' data-act='minus' data-idx='${i}'>−</button>`+
+        `<button class='iconbtn' data-act='plus' data-idx='${i}'>+</button>`+
+        `</div>`;
+      box.appendChild(row);
+    });
+    // Attach events
+    box.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{
+      const i = +b.dataset.idx; const act=b.dataset.act;
+      if(act==='plus') state.leads[i].actual++; else if(act==='minus' && state.leads[i].actual>0) state.leads[i].actual--;
+      renderLeads(); renderDial(); save();
+    });
+  }
+
+  function renderDial(){
+    const totTarget = state.leads.reduce((a,b)=>a+(+b.target||0),0);
+    const totActual = state.leads.reduce((a,b)=>a+(+b.actual||0),0);
+    const pct = totTarget>0? Math.min(100, Math.round((totActual/totTarget)*100)) : 0;
+    const r=80, circ=2*Math.PI*r, dash=(pct/100)*circ;
+    el('dialArc').setAttribute('stroke-dasharray', `${dash} ${circ-dash}`);
+    el('healthPct').textContent = pct+"%";
+  }
+
+  // Navigation handlers
+  el('btnGo').onclick = ()=> show('mode');
+  el('btnResume').onclick = ()=>{ load(); if(localStorage.getItem(SKEY)) { show('play'); renderLeads(); renderDial(); } };
+  // Mode buttons
+  document.querySelectorAll('#mode .btn').forEach(btn=>{
+    btn.onclick = ()=>{ state.mode = btn.dataset.mode||'single'; show('setupA'); }
+  });
+
+  el('toSetupB').onclick = ()=>{
+    state.gameType = el('gameType').value; state.level = el('level').value; save(); show('setupB');
+    setDefaultDates();
+  };
+  el('toSetupC').onclick = ()=>{
+    state.lagText = el('lagText').value.trim(); state.startDate = el('startDate').value; state.endDate = el('endDate').value; save();
+    // preload lead fields
+    el('lead1').value = state.leads[0].name; el('target1').value = state.leads[0].target;
+    el('lead2').value = state.leads[1].name; el('target2').value = state.leads[1].target;
+    el('lead3').value = state.leads[2].name; el('target3').value = state.leads[2].target;
+    show('setupC');
+  };
+  el('finishSetup').onclick = ()=>{
+    state.leads = [
+      { name: el('lead1').value||'Lead 1', target: +(el('target1').value||0), actual:0 },
+      { name: el('lead2').value||'Lead 2', target: +(el('target2').value||0), actual:0 },
+      { name: el('lead3').value||'Lead 3', target: +(el('target3').value||0), actual:0 }
+    ];
+    save();
+    // Title
+    el('playTitle').textContent = `${state.gameType} — ${state.level}`;
+    show('play'); renderLeads(); renderDial();
+  };
+
+  el('editSetup').onclick = ()=>{ show('setupA'); };
+  el('saveBtn').onclick = ()=>{ save(); alert('Saved!'); };
+  el('resetWeek').onclick = ()=>{ state.leads.forEach(L=>L.actual=0); renderLeads(); renderDial(); save(); };
+
+  // On load
+  load();
+})();
+</script>
+</body>
+</html>
